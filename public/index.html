@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maplewood Drive — Sprout Lands</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #1a1a2e; display: flex; align-items: center; justify-content: center;
+         width: 100vw; height: 100vh; overflow: hidden; }
+  canvas { image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.min.js"></script>
+<script>
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DIALOGUE DATA  (same narrative as original game)
+// ─────────────────────────────────────────────────────────────────────────────
+const DIALOGUES = {
+  0: {
+    npcName: 'Gift 1',
+    nodes: [
+      { id: 0, text: "Oh hello there, my pretty girl! I thought I'd create this little game to give you your gifts", next: 1 },
+      { id: 1, text: "I have a couple of options for you to choose from...make sure you choose wisely!",
+        choices: [{ text: "From your favorite GP store :)", next: 2 }, { text: "Also from your favorite GP store :)", next: 3 }] },
+      { id: 2, text: "I guess I'm throwing the other gift away...", end: true },
+      { id: 3, text: "I guess I'm throwing the other gift away...", end: true },
+    ]
+  },
+  1: {
+    npcName: 'Gift 2',
+    nodes: [
+      { id: 0, text: "This one is a bit of an IOU!", next: 1 },
+      { id: 1, text: "We've been planning this one for a while now...!",
+        choices: [{ text: "IOU to teach you how to make a game like this one!", next: 2 }, { text: "Automate a task at your job! Complete with dinner and a movie.", next: 3 }] },
+      { id: 2, text: "yayayayayayayay", end: true },
+      { id: 3, text: "yayayayayayayay", end: true },
+    ]
+  },
+  2: {
+    npcName: 'Gift 3',
+    nodes: [
+      { id: 0, text: "You're looking at this one! Kind of...", next: 1 },
+      { id: 1, text: "Open up the box!! You'll see what I'm talking about", end: true },
+    ]
+  },
+  3: {
+    npcName: 'Gift 4',
+    nodes: [
+      { id: 0, text: "This gift is something that you kind of already asked for, but with a twist!", next: 1 },
+      { id: 1, text: "What do you think it is?",
+        choices: [{ text: "Ralph Lauren Perfume", next: 2 }, { text: "Ralp Lauren Cardigan", next: 3 }] },
+      { id: 2, text: "Ok, so I did not get you the perfume, but I did get you the cardigan!", end: true },
+      { id: 3, text: "How did you know! You know me so well!", end: true },
+    ]
+  },
+  4: {
+    npcName: 'Gift 5',
+    nodes: [
+      { id: 0, text: "Ok last gift! This one I spent a lot of time thinking about", next: 1 },
+      { id: 1, text: "That being said, I don't know what you'll think of it, but I hope you like it!", next: 2 },
+      { id: 2, text: "I was thining about all the art things that you like and things you have not done yet", next: 3 },
+      { id: 3, text: "I thought it would be a good to get you a gift for somehting you haven't tried yet", next: 4 },
+      { id: 4, text: "I think its best if I just add the link here instead of explaining: https://www.sense7tufting.com/book-online", end: true },
+    ]
+  }
+};
+
+// NPC display tints (one per house)
+const NPC_TINTS = [0xFF9F7F, 0x8DD3C7, 0xFFD98A, 0xC0A0E0, 0xA0C0FF];
+const ASSET_BASE = 'assets/';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOOT SCENE
+// ─────────────────────────────────────────────────────────────────────────────
+class BootScene extends Phaser.Scene {
+  constructor() { super('BootScene'); }
+
+  preload() {
+    const W = this.cameras.main.width;
+    const H = this.cameras.main.height;
+
+    // Progress bar
+    const bgBar  = this.add.graphics().fillStyle(0x333333).fillRect(W/2-200, H/2-14, 400, 28);
+    const fgBar  = this.add.graphics();
+    const label  = this.add.text(W/2, H/2-32, 'Loading Sprout Lands...', {
+      fontSize: '16px', color: '#ffffff', fontFamily: 'monospace'
+    }).setOrigin(0.5);
+
+    this.load.on('progress', v => {
+      fgBar.clear().fillStyle(0x78c850).fillRect(W/2-196, H/2-10, 392*v, 20);
+    });
+
+    // ── Characters ──────────────────────────────────────────────────────────
+    this.load.spritesheet('player',          ASSET_BASE+'Characters/Basic Charakter Spritesheet.png', { frameWidth:48, frameHeight:48 });
+    this.load.spritesheet('player_actions',  ASSET_BASE+'Characters/Basic Charakter Actions.png',     { frameWidth:48, frameHeight:48 });
+    this.load.spritesheet('chicken',         ASSET_BASE+'Characters/Free Chicken Sprites.png',        { frameWidth:16, frameHeight:16 });
+    this.load.spritesheet('cow',             ASSET_BASE+'Characters/Free Cow Sprites.png',            { frameWidth:32, frameHeight:32 });
+    this.load.spritesheet('egg_and_nest',    ASSET_BASE+'Characters/Egg_And_Nest.png',                { frameWidth:16, frameHeight:16 });
+
+    // ── Tilesets ─────────────────────────────────────────────────────────────
+    this.load.spritesheet('grass_tiles',     ASSET_BASE+'Tilesets/Grass.png',                        { frameWidth:16, frameHeight:16 });
+    this.load.spritesheet('water_tiles',     ASSET_BASE+'Tilesets/Water.png',                        { frameWidth:16, frameHeight:16 });
+    this.load.spritesheet('hills_tiles',     ASSET_BASE+'Tilesets/Hills.png',                        { frameWidth:16, frameHeight:16 });
+    this.load.spritesheet('paths_tiles',     ASSET_BASE+'Objects/Paths.png',                         { frameWidth:16, frameHeight:16 });
+    this.load.image('fences_img',            ASSET_BASE+'Tilesets/Fences.png');
+
+    // ── Objects ───────────────────────────────────────────────────────────────
+    this.load.spritesheet('grass_biom',      ASSET_BASE+'Objects/Basic_Grass_Biom_things.png',       { frameWidth:16, frameHeight:16 });
+    this.load.spritesheet('plants',          ASSET_BASE+'Objects/Basic_Plants.png',                  { frameWidth:16, frameHeight:16 });
+    this.load.image('chicken_house',         ASSET_BASE+'Objects/Free_Chicken_House.png');
+    this.load.spritesheet('chest_tiles',     ASSET_BASE+'Objects/Chest.png',                        { frameWidth:48, frameHeight:48 });
+  }
+
+  create() { this.scene.start('MenuScene'); }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MENU SCENE
+// ─────────────────────────────────────────────────────────────────────────────
+class MenuScene extends Phaser.Scene {
+  constructor() { super('MenuScene'); }
+
+  create() {
+    const W = this.scale.width, H = this.scale.height;
+
+    // Sky + grass backdrop
+    const g = this.add.graphics();
+    g.fillGradientStyle(0x7ec8e3, 0x7ec8e3, 0x98d862, 0x98d862, 1).fillRect(0, 0, W, H);
+    g.fillStyle(0x78c850).fillRect(0, H*0.6, W, H*0.4);
+
+    // Decorative tiles
+    for (let i = 0; i < 8; i++) {
+      this.add.sprite(80 + i*120, H*0.75, 'grass_biom', i % 9).setScale(3).setAlpha(0.7);
+    }
+
+    // Title
+    this.add.text(W/2, H*0.18, 'Maplewood Drive', {
+      fontSize: '40px', color: '#2c5f2e', fontFamily: 'monospace',
+      stroke: '#ffffff', strokeThickness: 5
+    }).setOrigin(0.5);
+
+    this.add.text(W/2, H*0.30, 'A Sprout Lands Story', {
+      fontSize: '16px', color: '#5a3e28', fontFamily: 'monospace'
+    }).setOrigin(0.5);
+
+    // Player preview (idle)
+    const preview = this.add.sprite(W/2, H*0.52, 'player', 0).setScale(5);
+    this.tweens.add({ targets: preview, y: H*0.52 - 8, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+    // Start button
+    const btn = this.add.text(W/2, H*0.76,
+      '▶  Press SPACE  or  Click', {
+        fontSize: '18px', color: '#2c5f2e', fontFamily: 'monospace',
+        backgroundColor: '#fef3c7', padding: { x: 20, y: 10 },
+        stroke: '#5a3e28', strokeThickness: 2
+      }
+    ).setOrigin(0.5).setInteractive({ useHandCursor: true });
+
+    this.tweens.add({ targets: btn, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
+
+    // Controls hint
+    this.add.text(W/2, H*0.88, 'WASD / Arrow Keys to move   ·   E to talk', {
+      fontSize: '12px', color: '#7a6a5a', fontFamily: 'monospace'
+    }).setOrigin(0.5);
+
+    this.add.text(W/2, H-16, 'Art: Sprout Lands by Cup Nooble', {
+      fontSize: '10px', color: '#7a6a5a', fontFamily: 'monospace'
+    }).setOrigin(0.5, 1);
+
+    const go = () => this.scene.start('GameScene');
+    btn.on('pointerdown', go);
+    this.input.keyboard.once('keydown-SPACE', go);
+    this.input.keyboard.once('keydown-ENTER', go);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GAME SCENE
+// ─────────────────────────────────────────────────────────────────────────────
+class GameScene extends Phaser.Scene {
+  constructor() { super('GameScene'); }
+
+  init() {
+    this.visitedHouses = new Set(
+      JSON.parse(localStorage.getItem('Maplewood:visited:v1') || '[]')
+    );
+    this.inDialogue  = false;
+    this.nearNPC     = null;
+    this.playerDir   = 'down';
+  }
+
+  create() {
+    const W = this.scale.width, H = this.scale.height;
+    this.W = W; this.H = H;
+
+    this.buildAnimations();
+    this.buildWorld(W, H);
+    this.buildNPCPositions(W, H);
+    this.buildDecorations(W, H);
+    this.buildNPCs(W, H);
+    this.buildPlayer(W, H);
+    this.buildHUD(W, H);
+    this.setupInput();
+
+    // Launch UI overlay scene
+    this.scene.launch('UIScene');
+  }
+
+  // ── Animations ──────────────────────────────────────────────────────────────
+  buildAnimations() {
+    if (this.anims.exists('walk-down')) return;
+    const A = this.anims;
+    // Player walks — 4 rows × 4 frames
+    A.create({ key:'walk-down',  frames: A.generateFrameNumbers('player', {start:0,  end:3}),  frameRate:8, repeat:-1 });
+    A.create({ key:'walk-up',    frames: A.generateFrameNumbers('player', {start:4,  end:7}),  frameRate:8, repeat:-1 });
+    A.create({ key:'walk-left',  frames: A.generateFrameNumbers('player', {start:8,  end:11}), frameRate:8, repeat:-1 });
+    A.create({ key:'walk-right', frames: A.generateFrameNumbers('player', {start:12, end:15}), frameRate:8, repeat:-1 });
+    A.create({ key:'idle-down',  frames: A.generateFrameNumbers('player', {start:0,  end:0}),  frameRate:1, repeat:-1 });
+    A.create({ key:'idle-up',    frames: A.generateFrameNumbers('player', {start:4,  end:4}),  frameRate:1, repeat:-1 });
+    A.create({ key:'idle-left',  frames: A.generateFrameNumbers('player', {start:8,  end:8}),  frameRate:1, repeat:-1 });
+    A.create({ key:'idle-right', frames: A.generateFrameNumbers('player', {start:12, end:12}), frameRate:1, repeat:-1 });
+    // Chicken
+    A.create({ key:'chicken-walk', frames: A.generateFrameNumbers('chicken', {start:0, end:3}), frameRate:8, repeat:-1 });
+    A.create({ key:'chicken-idle', frames: A.generateFrameNumbers('chicken', {start:4, end:7}), frameRate:4, repeat:-1 });
+    // Cow
+    A.create({ key:'cow-idle', frames: A.generateFrameNumbers('cow', {start:3, end:5}), frameRate:4, repeat:-1 });
+  }
+
+  // ── World background ────────────────────────────────────────────────────────
+  buildWorld(W, H) {
+    // === Water border (full screen, animated) ===
+    this.waterBg = this.add.tileSprite(0, 0, W, H, 'water_tiles', 0).setOrigin(0,0);
+    this.waterBg.setTileScale(2); // scale 16px → 32px tiles
+
+    // === Grass island (inner rect) ===
+    const PAD = 48; // water border width in px
+    this.grassRect = { x: PAD, y: PAD, w: W - PAD*2, h: H - PAD*2 };
+
+    // Solid grass fill
+    this.add.graphics()
+      .fillStyle(0x78c850)
+      .fillRect(this.grassRect.x, this.grassRect.y, this.grassRect.w, this.grassRect.h);
+
+    // Tiled grass texture on top (tile 0 from Grass.png as fill)
+    const gLayer = this.add.tileSprite(
+      this.grassRect.x, this.grassRect.y,
+      this.grassRect.w, this.grassRect.h,
+      'grass_tiles', 0
+    ).setOrigin(0,0).setAlpha(0.55).setTileScale(2);
+
+    // === Hill border (grass island edge) ===
+    // Top edge tiles
+    this.add.tileSprite(this.grassRect.x, this.grassRect.y, this.grassRect.w, 32, 'hills_tiles', 1).setOrigin(0,0).setTileScale(2);
+    // Bottom edge
+    this.add.tileSprite(this.grassRect.x, this.grassRect.y + this.grassRect.h - 32, this.grassRect.w, 32, 'hills_tiles', 23).setOrigin(0,0).setTileScale(2);
+
+    // === Path (horizontal dirt strip players walk on) ===
+    const pathY = H - 130;
+    this.add.tileSprite(this.grassRect.x, pathY, this.grassRect.w, 32, 'paths_tiles', 5).setOrigin(0,0).setTileScale(2);
+    this.pathY = pathY;
+
+    // Physics world bounds = grass area
+    this.physics.world.setBounds(
+      this.grassRect.x + 4, this.grassRect.y + 4,
+      this.grassRect.w - 8, this.grassRect.h - 8
+    );
+  }
+
+  // ── NPC positions (evenly spaced across the top) ─────────────────────────────
+  buildNPCPositions(W, H) {
+    this.houses = [];
+    const COUNT = 5;
+    const SLOT_W = this.grassRect.w / COUNT;
+    const TOP_Y = this.grassRect.y + 40;
+
+    for (let i = 0; i < COUNT; i++) {
+      const cx = this.grassRect.x + SLOT_W * i + SLOT_W / 2;
+      this.houses.push({
+        id: i,
+        doorX: cx,
+        doorY: TOP_Y
+      });
+    }
+  }
+
+  // ── Decorations ──────────────────────────────────────────────────────────────
+  buildDecorations(W, H) {
+    const SCALE = 3;
+    const gr = this.grassRect;
+
+    // Chicken house (right side)
+    this.add.image(gr.x + gr.w - 55, H * 0.58, 'chicken_house').setScale(SCALE * 1.2).setOrigin(0.5, 1).setDepth(H * 0.58);
+
+    // ── Chickens ────────────────────────────────────────────────────────────
+    this.chickens = [];
+    const chickenZones = [
+      { x: W*0.15, y: H*0.6 }, { x: W*0.5, y: H*0.55 }, { x: W*0.78, y: H*0.62 }
+    ];
+    for (const z of chickenZones) {
+      const ch = this.add.sprite(z.x, z.y, 'chicken', 0).setScale(SCALE);
+      ch.play('chicken-idle');
+      ch._home = { x: z.x, y: z.y };
+      ch._vx   = 0; ch._vy = 0;
+      ch._tick = 1.5 + Math.random() * 3;
+      this.chickens.push(ch);
+    }
+
+    // ── Cow ─────────────────────────────────────────────────────────────────
+    this.add.sprite(gr.x + gr.w - 90, H - 155, 'cow', 3).setScale(SCALE + 1).setDepth(H - 155).play('cow-idle');
+  }
+
+  // ── NPCs ─────────────────────────────────────────────────────────────────────
+  buildNPCs(W, H) {
+    this.npcs = [];
+
+    for (let i = 0; i < 5; i++) {
+      const house = this.houses[i];
+      const nx = house.doorX;
+      const ny = house.doorY + 18;
+
+      const npc = this.add.sprite(nx, ny, 'player', 0).setScale(2.5).setTint(NPC_TINTS[i]);
+      npc._id   = i;
+      npc._base = ny;
+
+      // Idle bob
+      this.tweens.add({
+        targets: npc, y: ny - 5, duration: 950 + i*180,
+        yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i*250
+      });
+
+      // Exclamation mark (first visit hint)
+      const bang = this.add.text(nx, ny - 44, '!', {
+        fontSize:'22px', color:'#ff3333', fontFamily:'monospace',
+        stroke:'#ffffff', strokeThickness:3
+      }).setOrigin(0.5).setAlpha(this.visitedHouses.has(i) ? 0 : 1).setDepth(5);
+      this.tweens.add({ targets: bang, y: bang.y - 4, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+      // Talk prompt
+      const prompt = this.add.text(nx, house.doorY + 50, '[E] Talk', {
+        fontSize:'10px', color:'#2c1810', fontFamily:'monospace',
+        backgroundColor:'#fef3c7', padding:{ x:6, y:3 }
+      }).setOrigin(0.5).setAlpha(0).setDepth(5);
+
+      npc._bang   = bang;
+      npc._prompt = prompt;
+      this.npcs.push(npc);
+    }
+  }
+
+  // ── Player ───────────────────────────────────────────────────────────────────
+  buildPlayer(W, H) {
+    // Start on the path, center-x
+    this.player = this.physics.add.sprite(W/2, this.pathY + 16, 'player', 0);
+    this.player.setScale(2.5);
+    this.player.setDepth(10);
+    // Smaller hitbox (the sprite has lots of transparent padding)
+    this.player.body.setSize(14, 18);
+    this.player.body.setOffset(17, 26);
+    this.player.setCollideWorldBounds(true);
+    this.player.play('idle-down');
+  }
+
+  // ── HUD ─────────────────────────────────────────────────────────────────────
+  buildHUD(W, H) {
+    this.visitLabel = this.add.text(W - 10, 10,
+      `Neighbors met: ${this.visitedHouses.size}/5`,
+      { fontSize:'11px', color:'#2c1810', fontFamily:'monospace',
+        backgroundColor:'#fef3c7cc', padding:{ x:8, y:4 } }
+    ).setOrigin(1, 0).setDepth(20);
+
+    // Controls reminder (bottom-left, fades)
+    const ctrl = this.add.text(10, H - 10,
+      'WASD / Arrows: move   E: talk',
+      { fontSize:'10px', color:'#5a3e28', fontFamily:'monospace',
+        backgroundColor:'#ffffffaa', padding:{ x:6, y:3 } }
+    ).setOrigin(0, 1).setDepth(20);
+    this.time.delayedCall(5000, () => this.tweens.add({ targets: ctrl, alpha: 0, duration: 1000 }));
+  }
+
+  // ── Input ────────────────────────────────────────────────────────────────────
+  setupInput() {
+    this.cursors = this.input.keyboard.createCursorKeys();
+    this.wasd    = this.input.keyboard.addKeys({ up:'W', down:'S', left:'A', right:'D' });
+
+    // E key — interact (only if not in dialogue)
+    this.input.keyboard.addKey('E').on('down', () => {
+      if (!this.inDialogue && this.nearNPC !== null) {
+        this.startDialogue(this.nearNPC);
+      }
+    });
+  }
+
+  // ── Dialogue control ─────────────────────────────────────────────────────────
+  startDialogue(npcId) {
+    if (this.inDialogue) return;
+    this.inDialogue = true;
+    this.player.body.setVelocity(0, 0);
+
+    const ui = this.scene.get('UIScene');
+    ui.openDialogue(DIALOGUES[npcId]);
+
+    // Mark visited
+    if (!this.visitedHouses.has(npcId)) {
+      this.visitedHouses.add(npcId);
+      localStorage.setItem('Maplewood:visited:v1',
+        JSON.stringify([...this.visitedHouses]));
+      this.visitLabel.setText(`Neighbors met: ${this.visitedHouses.size}/5`);
+      // Hide "!" above this NPC
+      this.npcs[npcId]._bang.setAlpha(0);
+    }
+
+    // Completion banner
+    if (this.visitedHouses.size === 5) {
+      this.time.delayedCall(600, () => ui.showBanner('You got all the gifts! 🌟'));
+    }
+  }
+
+  endDialogue() {
+    this.inDialogue = false;
+  }
+
+  // ── Update loop ──────────────────────────────────────────────────────────────
+  update(time, delta) {
+    this.animateWater(time);
+    this.updateChickens(delta / 1000);
+    if (this.inDialogue) return;
+    this.movePlayer();
+    this.checkProximity();
+  }
+
+  movePlayer() {
+    const SPEED = 130;
+    const { cursors, wasd } = this;
+    let vx = 0, vy = 0;
+
+    if (cursors.left.isDown  || wasd.left.isDown)  vx = -1;
+    if (cursors.right.isDown || wasd.right.isDown) vx =  1;
+    if (cursors.up.isDown    || wasd.up.isDown)    vy = -1;
+    if (cursors.down.isDown  || wasd.down.isDown)  vy =  1;
+
+    // Normalise diagonal
+    if (vx && vy) { vx *= 0.707; vy *= 0.707; }
+
+    this.player.body.setVelocity(vx * SPEED, vy * SPEED);
+    const moving = vx !== 0 || vy !== 0;
+
+    // Pick animation
+    if (moving) {
+      let anim;
+      if (Math.abs(vx) >= Math.abs(vy)) {
+        anim = vx > 0 ? 'walk-right' : 'walk-left';
+        this.playerDir = vx > 0 ? 'right' : 'left';
+      } else {
+        anim = vy > 0 ? 'walk-down' : 'walk-up';
+        this.playerDir = vy > 0 ? 'down' : 'up';
+      }
+      if (this.player.anims.currentAnim?.key !== anim) this.player.play(anim);
+    } else {
+      const idle = `idle-${this.playerDir}`;
+      if (this.player.anims.currentAnim?.key !== idle) this.player.play(idle);
+    }
+
+    // Y-based depth so player walks behind/in-front correctly
+    this.player.setDepth(this.player.y);
+  }
+
+  checkProximity() {
+    const RADIUS = 68;
+    let closest = null, closestDist = RADIUS;
+
+    for (const npc of this.npcs) {
+      const dx = this.player.x - npc.x;
+      const dy = this.player.y - npc.y;
+      const d  = Math.sqrt(dx*dx + dy*dy);
+      const near = d < RADIUS;
+
+      npc._prompt.setAlpha(near ? 1 : 0);
+      if (near && d < closestDist) { closestDist = d; closest = npc._id; }
+    }
+    this.nearNPC = closest;
+  }
+
+  animateWater(time) {
+    const frame = Math.floor(time / 280) % 4;
+    if (this.waterBg.frame.name !== frame) this.waterBg.setFrame(frame);
+  }
+
+  updateChickens(dt) {
+    for (const ch of this.chickens) {
+      ch._tick -= dt;
+      if (ch._tick <= 0) {
+        ch._vx   = (Math.random() - 0.5) * 50;
+        ch._vy   = (Math.random() - 0.5) * 30;
+        ch._tick = 1.5 + Math.random() * 3;
+        ch.play(Math.random() > 0.4 ? 'chicken-walk' : 'chicken-idle');
+      }
+      ch.x += ch._vx * dt;
+      ch.y += ch._vy * dt;
+      // Drift back to home
+      const dx = ch.x - ch._home.x, dy = ch.y - ch._home.y;
+      if (Math.hypot(dx, dy) > 55) { ch._vx -= dx * 0.15; ch._vy -= dy * 0.15; }
+      ch.setFlipX(ch._vx < 0);
+      ch.setDepth(ch.y);
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UI SCENE  (runs in parallel, handles all dialogue)
+// ─────────────────────────────────────────────────────────────────────────────
+class UIScene extends Phaser.Scene {
+  constructor() { super('UIScene'); }
+
+  create() {
+    const W = this.scale.width, H = this.scale.height;
+    this.W = W; this.H = H;
+    this.game_scene = null;  // set lazily
+    this.dlgData    = null;
+    this.curNode    = null;
+    this.typing     = false;
+    this.typeEvent  = null;
+    this.choices    = false;
+    this.selIdx     = 0;
+
+    this.buildDialogueBox();
+    this.buildBannerSlot();
+    this.bindKeys();
+  }
+
+  // ── Dialogue panel ────────────────────────────────────────────────────────
+  buildDialogueBox() {
+    const W = this.W, H = this.H;
+    const BOX_H = 160, BOX_Y = H - BOX_H - 12, PAD = 16;
+
+    this.panel   = this.add.graphics().setDepth(90).setAlpha(0);
+    this.nameTag = this.add.text(PAD + 10, BOX_Y - 26, '', {
+      fontSize:'13px', color:'#fef3c7', fontFamily:'monospace',
+      backgroundColor:'#5a3e28', padding:{ x:10, y:5 }
+    }).setDepth(91).setAlpha(0);
+
+    this.dlgText = this.add.text(PAD + 14, BOX_Y + 14, '', {
+      fontSize:'14px', color:'#2c1810', fontFamily:'monospace',
+      wordWrap:{ width: W - PAD*2 - 28 }, lineSpacing: 5
+    }).setDepth(91).setAlpha(0);
+
+    // Blinking advance arrow
+    this.arrow = this.add.text(W - PAD - 10, H - PAD - 4, '▶', {
+      fontSize:'14px', color:'#5a3e28', fontFamily:'monospace'
+    }).setOrigin(1,1).setDepth(91).setAlpha(0);
+    this.tweens.add({ targets: this.arrow, alpha: 0.15, duration: 450, yoyo:true, repeat:-1 });
+
+    // Choice buttons (up to 3)
+    this.choiceBtns = [];
+    for (let i = 0; i < 3; i++) {
+      const b = this.add.text(PAD + 20, 0, '', {
+        fontSize:'13px', color:'#2c5f2e', fontFamily:'monospace',
+        backgroundColor:'#e8f5e8', padding:{ x:12, y:6 }
+      }).setDepth(91).setAlpha(0).setInteractive({ useHandCursor:true });
+      b.on('pointerover',  () => { if (b.alpha > 0) { this.selIdx = i; this.refreshHighlight(); } });
+      b.on('pointerdown',  () => this.pickChoice(i));
+      this.choiceBtns.push(b);
+    }
+
+    this.boxY = BOX_Y; this.boxH = BOX_H; this.boxPad = PAD;
+  }
+
+  buildBannerSlot() {
+    this.banner = this.add.text(this.W/2, -60, '', {
+      fontSize:'22px', color:'#2c5f2e', fontFamily:'monospace',
+      backgroundColor:'#fef3c7', padding:{ x:20, y:10 },
+      stroke:'#5a3e28', strokeThickness:2
+    }).setOrigin(0.5).setDepth(100);
+  }
+
+  bindKeys() {
+    const K = this.input.keyboard;
+    K.addKey('UP').on('down',    () => { if (this.choices) { this.selIdx = Math.max(0, this.selIdx-1); this.refreshHighlight(); } });
+    K.addKey('DOWN').on('down',  () => { if (this.choices) { this.selIdx = Math.min(this.activeChoiceCount()-1, this.selIdx+1); this.refreshHighlight(); } });
+    K.addKey('ENTER').on('down', () => { if (this.choices) this.pickChoice(this.selIdx); else this.advance(); });
+    K.addKey('E').on('down',     () => this.advance());
+    K.addKey('SPACE').on('down', () => this.advance());
+    K.addKey('ONE').on('down',   () => { if (this.choices) this.pickChoice(0); });
+    K.addKey('TWO').on('down',   () => { if (this.choices) this.pickChoice(1); });
+    K.addKey('THREE').on('down', () => { if (this.choices) this.pickChoice(2); });
+  }
+
+  // ── Public API called by GameScene ────────────────────────────────────────
+  openDialogue(dialogueData) {
+    this.dlgData  = dialogueData;
+    this.nameTag.setText(dialogueData.npcName);
+    this.showNode(0);
+    this.tweens.add({ targets:[this.panel, this.nameTag, this.dlgText], alpha:1, duration:200 });
+  }
+
+  showBanner(text) {
+    this.banner.setText(text).setY(-60);
+    this.tweens.add({
+      targets: this.banner, y: 56, duration: 400, ease: 'Back.easeOut',
+      onComplete: () => this.time.delayedCall(2800, () =>
+        this.tweens.add({ targets: this.banner, y: -60, duration: 400, ease: 'Back.easeIn' })
+      )
+    });
+  }
+
+  // ── Internal ─────────────────────────────────────────────────────────────
+  showNode(id) {
+    const node = this.dlgData.nodes.find(n => n.id === id);
+    if (!node) return;
+    this.curNode = node;
+    this.choices = false;
+    this.choiceBtns.forEach(b => b.setAlpha(0));
+    this.arrow.setAlpha(0);
+
+    // Redraw panel
+    const { boxY, boxH, boxPad: P, W, H } = this;
+    this.panel.clear()
+      .fillStyle(0xfef3c7, 0.97).fillRoundedRect(P, boxY - 32, W - P*2, boxH + 32, 8)
+      .lineStyle(2, 0x5a3e28).strokeRoundedRect(P, boxY - 32, W - P*2, boxH + 32, 8);
+
+    this.dlgText.setText('').setAlpha(1);
+
+    // Typewriter
+    let idx = 0;
+    const full = node.text;
+    if (this.typeEvent) this.typeEvent.remove();
+    this.typing = true;
+    this.typeEvent = this.time.addEvent({
+      delay: 28, repeat: full.length,
+      callback: () => {
+        idx++;
+        this.dlgText.setText(full.substring(0, idx));
+        if (idx >= full.length) {
+          this.typing = false;
+          if (node.choices)   this.revealChoices(node.choices);
+          else                this.arrow.setAlpha(1);
+        }
+      }
+    });
+  }
+
+  revealChoices(choices) {
+    this.choices  = true;
+    this.selIdx   = 0;
+    const startY  = this.boxY + 55;
+    choices.forEach((c, i) => {
+      const b = this.choiceBtns[i];
+      b.setText(`${i+1}. ${c.text}`).setY(startY + i * 34).setAlpha(1);
+      b._next = c.next;
+    });
+    for (let i = choices.length; i < 3; i++) this.choiceBtns[i].setAlpha(0);
+    this.refreshHighlight();
+  }
+
+  refreshHighlight() {
+    this.choiceBtns.forEach((b, i) => {
+      if (b.alpha > 0) b.setBackgroundColor(i === this.selIdx ? '#a8d5a2' : '#e8f5e8');
+    });
+  }
+
+  activeChoiceCount() {
+    return this.choiceBtns.filter(b => b.alpha > 0).length;
+  }
+
+  pickChoice(idx) {
+    if (!this.choices) return;
+    const b = this.choiceBtns[idx];
+    if (!b || b.alpha === 0) return;
+    this.showNode(b._next);
+  }
+
+  advance() {
+    if (!this.dlgData) return;
+    if (this.typing) {
+      // Skip to end of typewriter
+      if (this.typeEvent) this.typeEvent.remove();
+      this.typing = false;
+      this.dlgText.setText(this.curNode.text);
+      if (this.curNode.choices) this.revealChoices(this.curNode.choices);
+      else                      this.arrow.setAlpha(1);
+      return;
+    }
+    if (this.choices) return;
+    if (this.curNode.end) {
+      this.closeDialogue();
+    } else if (this.curNode.next !== undefined) {
+      this.showNode(this.curNode.next);
+    }
+  }
+
+  closeDialogue() {
+    this.dlgData = null; this.curNode = null;
+    this.tweens.add({
+      targets: [this.panel, this.nameTag, this.dlgText, this.arrow],
+      alpha: 0, duration: 200
+    });
+    this.choiceBtns.forEach(b => b.setAlpha(0));
+    this.scene.get('GameScene').endDialogue();
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PHASER CONFIG
+// ─────────────────────────────────────────────────────────────────────────────
+new Phaser.Game({
+  type: Phaser.AUTO,
+  width:  960,
+  height: 540,
+  pixelArt: true,
+  backgroundColor: '#5ba4e0',
+  scale: {
+    mode:       Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH
+  },
+  physics: {
+    default: 'arcade',
+    arcade:  { gravity: { y: 0 }, debug: false }
+  },
+  scene: [BootScene, MenuScene, GameScene, UIScene]
+});
+
+</script>
+</body>
+</html>
