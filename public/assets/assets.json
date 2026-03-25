@@ -1,0 +1,397 @@
+{
+  "_info": "Sprout Lands asset index for Phaser 3. Paths are relative to the public/ directory. Use 'key' as the Phaser load key. Spritesheets: this.load.spritesheet(key, path, { frameWidth, frameHeight }). Images: this.load.image(key, path). Animations: this.anims.create({ key, frames: this.anims.generateFrameNumbers(sheetKey, { start, end }), frameRate, repeat }).",
+  "tileSize": 16,
+
+  "characters": {
+    "_note": "All character sprites use 48x48 frames (pixel art is ~16px centered with padding).",
+
+    "player": {
+      "key": "player",
+      "path": "assets/Characters/Basic Charakter Spritesheet.png",
+      "type": "spritesheet",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "totalFrames": 16,
+      "grid": { "cols": 4, "rows": 4 },
+      "animations": {
+        "walk-down":  { "start": 0,  "end": 3,  "frameRate": 8, "repeat": -1 },
+        "walk-up":    { "start": 4,  "end": 7,  "frameRate": 8, "repeat": -1 },
+        "walk-left":  { "start": 8,  "end": 11, "frameRate": 8, "repeat": -1 },
+        "walk-right": { "start": 12, "end": 15, "frameRate": 8, "repeat": -1 },
+        "idle-down":  { "start": 0,  "end": 0,  "frameRate": 1, "repeat": 0  },
+        "idle-up":    { "start": 4,  "end": 4,  "frameRate": 1, "repeat": 0  },
+        "idle-left":  { "start": 8,  "end": 8,  "frameRate": 1, "repeat": 0  },
+        "idle-right": { "start": 12, "end": 12, "frameRate": 1, "repeat": 0  }
+      }
+    },
+
+    "player_actions": {
+      "key": "player_actions",
+      "path": "assets/Characters/Basic Charakter Actions.png",
+      "type": "spritesheet",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "totalFrames": 24,
+      "grid": { "cols": 2, "rows": 12 },
+      "_note": "2-column layout: col 0 = front-facing, col 1 = back/side variant per action group. Verify frame indices against the sprite sheet before finalizing animation names.",
+      "animations": {
+        "action-idle":       { "start": 0,  "end": 1,  "frameRate": 4,  "repeat": -1 },
+        "action-tool-down":  { "start": 2,  "end": 5,  "frameRate": 8,  "repeat": 0  },
+        "action-tool-up":    { "start": 6,  "end": 9,  "frameRate": 8,  "repeat": 0  },
+        "action-tool-side":  { "start": 10, "end": 13, "frameRate": 8,  "repeat": 0  },
+        "action-carry":      { "start": 14, "end": 17, "frameRate": 8,  "repeat": -1 },
+        "action-misc":       { "start": 18, "end": 23, "frameRate": 6,  "repeat": 0  }
+      }
+    },
+
+    "chicken": {
+      "key": "chicken",
+      "path": "assets/Characters/Free Chicken Sprites.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 8,
+      "grid": { "cols": 4, "rows": 2 },
+      "animations": {
+        "chicken-walk": { "start": 0, "end": 3, "frameRate": 8, "repeat": -1 },
+        "chicken-idle": { "start": 4, "end": 7, "frameRate": 4, "repeat": -1 }
+      }
+    },
+
+    "cow": {
+      "key": "cow",
+      "path": "assets/Characters/Free Cow Sprites.png",
+      "type": "spritesheet",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "totalFrames": 6,
+      "grid": { "cols": 3, "rows": 2 },
+      "animations": {
+        "cow-walk": { "start": 0, "end": 2, "frameRate": 6, "repeat": -1 },
+        "cow-idle": { "start": 3, "end": 5, "frameRate": 4, "repeat": -1 }
+      }
+    },
+
+    "egg_and_nest": {
+      "key": "egg_and_nest",
+      "path": "assets/Characters/Egg_And_Nest.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 4,
+      "grid": { "cols": 4, "rows": 1 },
+      "_note": "Frames: 0=nest-empty, 1=nest-with-egg, 2=egg-cracking, 3=chick (verify order)"
+    },
+
+    "tools_character": {
+      "key": "tools_character",
+      "path": "assets/Characters/Tools.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 36,
+      "grid": { "cols": 6, "rows": 6 },
+      "_note": "Character-held tool overlays. Each frame is a tool sprite to composite on top of the player."
+    }
+  },
+
+  "tilesets": {
+    "_note": "Load with this.load.image(key, path). In Tiled, reference by key. All use 16x16 tiles unless noted.",
+
+    "grass": {
+      "key": "grass",
+      "path": "assets/Tilesets/Grass.png",
+      "type": "image",
+      "imageSize": { "width": 176, "height": 112 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 11, "rows": 7 },
+      "totalTiles": 77
+    },
+
+    "water": {
+      "key": "water",
+      "path": "assets/Tilesets/Water.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 4,
+      "grid": { "cols": 4, "rows": 1 },
+      "_note": "4-frame animated water tile. Use as animated tileset or cycle frames at ~6fps.",
+      "animations": {
+        "water-flow": { "start": 0, "end": 3, "frameRate": 6, "repeat": -1 }
+      }
+    },
+
+    "hills": {
+      "key": "hills",
+      "path": "assets/Tilesets/Hills.png",
+      "type": "image",
+      "imageSize": { "width": 176, "height": 144 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 11, "rows": 9 },
+      "totalTiles": 99
+    },
+
+    "fences": {
+      "key": "fences",
+      "path": "assets/Tilesets/Fences.png",
+      "type": "image",
+      "imageSize": { "width": 64, "height": 64 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 4, "rows": 4 },
+      "totalTiles": 16
+    },
+
+    "doors": {
+      "key": "doors",
+      "path": "assets/Tilesets/Doors.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 4,
+      "grid": { "cols": 1, "rows": 4 },
+      "_note": "4 vertical frames: door states (closed → open). Play as animation or use individual frames.",
+      "animations": {
+        "door-open":  { "start": 0, "end": 3, "frameRate": 8, "repeat": 0 },
+        "door-close": { "start": 3, "end": 0, "frameRate": 8, "repeat": 0 }
+      }
+    },
+
+    "wooden_house": {
+      "key": "wooden_house",
+      "path": "assets/Tilesets/Wooden House.png",
+      "type": "image",
+      "imageSize": { "width": 112, "height": 80 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 7, "rows": 5 },
+      "totalTiles": 35
+    },
+
+    "wooden_house_roof": {
+      "key": "wooden_house_roof",
+      "path": "assets/Tilesets/Wooden_House_Roof_Tilset.png",
+      "type": "image",
+      "imageSize": { "width": 112, "height": 80 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 7, "rows": 5 },
+      "totalTiles": 35
+    },
+
+    "wooden_house_walls": {
+      "key": "wooden_house_walls",
+      "path": "assets/Tilesets/Wooden_House_Walls_Tilset.png",
+      "type": "image",
+      "imageSize": { "width": 80, "height": 48 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 5, "rows": 3 },
+      "totalTiles": 15
+    },
+
+    "tilled_dirt": {
+      "key": "tilled_dirt",
+      "path": "assets/Tilesets/Tilled_Dirt.png",
+      "type": "image",
+      "imageSize": { "width": 176, "height": 112 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 11, "rows": 7 },
+      "totalTiles": 77,
+      "_note": "Bitmask-based autotile. Use Bitmask references for correct tile selection."
+    },
+
+    "tilled_dirt_v2": {
+      "key": "tilled_dirt_v2",
+      "path": "assets/Tilesets/Tilled_Dirt_v2.png",
+      "type": "image",
+      "imageSize": { "width": 176, "height": 112 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 11, "rows": 7 },
+      "totalTiles": 77
+    },
+
+    "tilled_dirt_wide": {
+      "key": "tilled_dirt_wide",
+      "path": "assets/Tilesets/Tilled_Dirt_Wide.png",
+      "type": "image",
+      "imageSize": { "width": 176, "height": 112 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 11, "rows": 7 },
+      "totalTiles": 77
+    },
+
+    "tilled_dirt_wide_v2": {
+      "key": "tilled_dirt_wide_v2",
+      "path": "assets/Tilesets/Tilled_Dirt_Wide_v2.png",
+      "type": "image",
+      "imageSize": { "width": 176, "height": 112 },
+      "tileWidth": 16, "tileHeight": 16,
+      "grid": { "cols": 11, "rows": 7 },
+      "totalTiles": 77
+    },
+
+    "bitmask_ref_1": {
+      "key": "bitmask_ref_1",
+      "path": "assets/Tilesets/Bitmask references 1.png",
+      "type": "image",
+      "imageSize": { "width": 480, "height": 256 },
+      "_note": "Reference sheet only — not loaded at runtime. Shows bitmask tile-index mapping for autotile logic."
+    },
+
+    "bitmask_ref_2": {
+      "key": "bitmask_ref_2",
+      "path": "assets/Tilesets/Bitmask references 2.png",
+      "type": "image",
+      "imageSize": { "width": 480, "height": 256 },
+      "_note": "Reference sheet only — not loaded at runtime."
+    }
+  },
+
+  "objects": {
+    "_note": "Load with this.load.spritesheet or this.load.image. All use 16x16 tiles unless noted. Duplicate space/underscore filenames are identical — prefer the underscore version.",
+
+    "furniture": {
+      "key": "furniture",
+      "path": "assets/Objects/Basic_Furniture.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 54,
+      "grid": { "cols": 9, "rows": 6 },
+      "imageSize": { "width": 144, "height": 96 }
+    },
+
+    "grass_biom": {
+      "key": "grass_biom",
+      "path": "assets/Objects/Basic_Grass_Biom_things.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 45,
+      "grid": { "cols": 9, "rows": 5 },
+      "imageSize": { "width": 144, "height": 80 }
+    },
+
+    "plants": {
+      "key": "plants",
+      "path": "assets/Objects/Basic_Plants.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 12,
+      "grid": { "cols": 6, "rows": 2 },
+      "imageSize": { "width": 96, "height": 32 },
+      "_note": "Crop growth stages per column (6 types × 2 rows = seedling + grown, verify layout)"
+    },
+
+    "tools_items": {
+      "key": "tools_items",
+      "path": "assets/Objects/Basic_tools_and_meterials.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 6,
+      "grid": { "cols": 3, "rows": 2 },
+      "imageSize": { "width": 48, "height": 32 }
+    },
+
+    "chest": {
+      "key": "chest",
+      "path": "assets/Objects/Chest.png",
+      "type": "spritesheet",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "totalFrames": 10,
+      "grid": { "cols": 5, "rows": 2 },
+      "imageSize": { "width": 240, "height": 96 },
+      "_note": "5 chest color variants × 2 rows (closed / open). Row 0 = closed, row 1 = open.",
+      "animations": {
+        "chest-open":  { "start": 5, "end": 9, "frameRate": 6, "repeat": 0 },
+        "chest-close": { "start": 9, "end": 5, "frameRate": 6, "repeat": 0 }
+      }
+    },
+
+    "egg_item": {
+      "key": "egg_item",
+      "path": "assets/Objects/Egg_item.png",
+      "type": "image",
+      "imageSize": { "width": 16, "height": 16 },
+      "_note": "Single 16x16 inventory egg item sprite."
+    },
+
+    "chicken_house": {
+      "key": "chicken_house",
+      "path": "assets/Objects/Free_Chicken_House.png",
+      "type": "image",
+      "imageSize": { "width": 48, "height": 48 },
+      "_note": "Single 48x48 building sprite (3×3 tiles)."
+    },
+
+    "paths": {
+      "key": "paths",
+      "path": "assets/Objects/Paths.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 16,
+      "grid": { "cols": 4, "rows": 4 },
+      "imageSize": { "width": 64, "height": 64 }
+    },
+
+    "milk_and_grass": {
+      "key": "milk_and_grass",
+      "path": "assets/Objects/Simple_Milk_and_grass_item.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 4,
+      "grid": { "cols": 4, "rows": 1 },
+      "imageSize": { "width": 64, "height": 16 }
+    },
+
+    "wood_bridge": {
+      "key": "wood_bridge",
+      "path": "assets/Objects/Wood_Bridge.png",
+      "type": "spritesheet",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "totalFrames": 15,
+      "grid": { "cols": 5, "rows": 3 },
+      "imageSize": { "width": 80, "height": 48 }
+    }
+  },
+
+  "phaser_preload_snippet": {
+    "_note": "Copy-paste helper for your Phaser Scene.preload(). Keys match this file.",
+    "spritesheets": [
+      "this.load.spritesheet('player',          'assets/Characters/Basic Charakter Spritesheet.png', { frameWidth: 48, frameHeight: 48 });",
+      "this.load.spritesheet('player_actions',  'assets/Characters/Basic Charakter Actions.png',     { frameWidth: 48, frameHeight: 48 });",
+      "this.load.spritesheet('chicken',         'assets/Characters/Free Chicken Sprites.png',        { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('cow',             'assets/Characters/Free Cow Sprites.png',            { frameWidth: 32, frameHeight: 32 });",
+      "this.load.spritesheet('egg_and_nest',    'assets/Characters/Egg_And_Nest.png',                { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('tools_character', 'assets/Characters/Tools.png',                       { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('water',           'assets/Tilesets/Water.png',                         { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('doors',           'assets/Tilesets/Doors.png',                         { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('chest',           'assets/Objects/Chest.png',                          { frameWidth: 48, frameHeight: 48 });",
+      "this.load.spritesheet('furniture',       'assets/Objects/Basic_Furniture.png',                { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('grass_biom',      'assets/Objects/Basic_Grass_Biom_things.png',        { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('plants',          'assets/Objects/Basic_Plants.png',                   { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('tools_items',     'assets/Objects/Basic_tools_and_meterials.png',      { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('paths',           'assets/Objects/Paths.png',                          { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('milk_and_grass',  'assets/Objects/Simple_Milk_and_grass_item.png',     { frameWidth: 16, frameHeight: 16 });",
+      "this.load.spritesheet('wood_bridge',     'assets/Objects/Wood_Bridge.png',                    { frameWidth: 16, frameHeight: 16 });"
+    ],
+    "images": [
+      "this.load.image('grass',               'assets/Tilesets/Grass.png');",
+      "this.load.image('hills',               'assets/Tilesets/Hills.png');",
+      "this.load.image('fences',              'assets/Tilesets/Fences.png');",
+      "this.load.image('wooden_house',        'assets/Tilesets/Wooden House.png');",
+      "this.load.image('wooden_house_roof',   'assets/Tilesets/Wooden_House_Roof_Tilset.png');",
+      "this.load.image('wooden_house_walls',  'assets/Tilesets/Wooden_House_Walls_Tilset.png');",
+      "this.load.image('tilled_dirt',         'assets/Tilesets/Tilled_Dirt.png');",
+      "this.load.image('tilled_dirt_v2',      'assets/Tilesets/Tilled_Dirt_v2.png');",
+      "this.load.image('tilled_dirt_wide',    'assets/Tilesets/Tilled_Dirt_Wide.png');",
+      "this.load.image('tilled_dirt_wide_v2', 'assets/Tilesets/Tilled_Dirt_Wide_v2.png');",
+      "this.load.image('egg_item',            'assets/Objects/Egg_item.png');",
+      "this.load.image('chicken_house',       'assets/Objects/Free_Chicken_House.png');"
+    ]
+  }
+}
